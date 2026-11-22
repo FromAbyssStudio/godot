@@ -1147,11 +1147,11 @@ void StudioProjectsPanel::_update_ui_state() {
 			user_name = TTR("Authenticated User");
 		}
 		PackedStringArray groups = sess->get_groups();
-		String group_badge = !groups.is_empty() ? ("  •  " + groups[0]) : String();
+		String group_badge = !groups.is_empty() ? (String(U"  \u2022  ") + groups[0]) : String();
 		connection_status_icon->set_texture(get_editor_theme_icon(SNAME("StatusSuccess")));
 		connection_title_label->set_text(user_name + group_badge);
 		connection_subtitle_label->set_text(api_url.is_empty()
-						? TTR("Signed in via Authentik — Studio Server URL not set yet")
+						? (TTR("Signed in via Authentik") + String(U" \u2014 ") + TTR("Studio Server URL not set yet"))
 						: vformat(TTR("Connected to Studio Server: %s"), api_url));
 		account_button->set_text(TTR("Account & Server..."));
 		account_button->set_button_icon(get_editor_theme_icon(SNAME("StatusSuccess")));
@@ -1159,7 +1159,7 @@ void StudioProjectsPanel::_update_ui_state() {
 		connection_status_icon->set_texture(get_editor_theme_icon(SNAME("StatusWarning")));
 		connection_title_label->set_text(TTR("Studio Session Signed Out"));
 		connection_subtitle_label->set_text(!api_url.is_empty()
-						? vformat(TTR("Server ready: %s — sign in to load projects"), api_url)
+						? (vformat(TTR("Server ready: %s"), api_url) + String(U" \u2014 ") + TTR("sign in to load projects"))
 						: vformat(TTR("OIDC Issuer: %s"), auth ? auth->get_issuer_url() : String()));
 		account_button->set_text(TTR("Sign In / Settings..."));
 		account_button->set_button_icon(get_editor_theme_icon(SNAME("CryptoKey")));
@@ -1315,7 +1315,7 @@ void StudioProjectsPanel::_on_projects_loaded(const Array &p_projects, const Dic
 		who = String(p_user.get("email", String()));
 	}
 	if (!who.is_empty()) {
-		projects_header_label->set_text(vformat(TTR("Projects — %s"), who));
+		projects_header_label->set_text(TTR("Projects") + String(U" \u2014 ") + who);
 	} else {
 		projects_header_label->set_text(TTR("Studio Projects"));
 	}
@@ -1533,10 +1533,10 @@ void StudioProjectsPanel::_rebuild_project_list() {
 	} else {
 		String stats = vformat(TTR("%d shown"), entries.size());
 		if (total_local > 0) {
-			stats += vformat(TTR(" • %d local"), total_local);
+			stats += String(U" \u2022 ") + vformat(TTR("%d local"), total_local);
 		}
 		if (total_assigned > 0) {
-			stats += vformat(TTR(" • %d tasks"), total_assigned);
+			stats += String(U" \u2022 ") + vformat(TTR("%d tasks"), total_assigned);
 		}
 		projects_stats_label->set_text(stats);
 	}
@@ -1646,14 +1646,15 @@ void StudioProjectsPanel::_rebuild_project_list() {
 			row1_hb->add_child(_make_pill_badge(TTR("FOLDER"), warn_col, bold_font, pill_size));
 		}
 
-		// Row 2: Subtitle (slug • Engine • Phase • Role)
+		// Row 2: Subtitle (slug, Engine, Phase, Role)
+		const String bullet_sep = String(U"  \u2022  ");
 		String sub_line;
 		if (!slug.is_empty()) {
-			sub_line += slug + "  •  ";
+			sub_line += slug + bullet_sep;
 		}
-		sub_line += engine_lbl + "  •  " + phase;
+		sub_line += engine_lbl + bullet_sep + phase;
 		if (!role.is_empty()) {
-			sub_line += "  •  " + role;
+			sub_line += bullet_sep + role;
 		}
 
 		Label *sub_lbl = memnew(Label(sub_line));
@@ -1784,7 +1785,7 @@ void StudioProjectsPanel::_update_detail_pane() {
 
 	detail_title_label->set_text(name);
 	if (!lore_slug.is_empty()) {
-		detail_slug_label->set_text(lore_slug + "  •  " + lore_vis.to_upper());
+		detail_slug_label->set_text(lore_slug + String(U"  \u2022  ") + lore_vis.to_upper());
 		detail_slug_label->set_visible(true);
 	} else {
 		detail_slug_label->set_visible(false);
@@ -1822,7 +1823,7 @@ void StudioProjectsPanel::_update_detail_pane() {
 		String cyc_name = String(cyc.get("name", String()));
 		if (!cyc_name.is_empty()) {
 			if (!sched_parts.is_empty()) {
-				sched_parts += "   •   ";
+				sched_parts += String(U"   \u2022   ");
 			}
 			sched_parts += vformat(TTR("Active Cycle: %s"), cyc_name);
 		}
@@ -1890,12 +1891,13 @@ void StudioProjectsPanel::_update_detail_pane() {
 	String lore_actions = _array_to_csv(lore.get("actions", Array()));
 	bool can_create_repo = bool(lore.get("canCreateRepo", false));
 	if (!lore_slug.is_empty()) {
-		lore_summary_label->set_text(vformat(
-				TTR("Lore Namespace: %s/*   •   Visibility: %s   •   Granted Actions: %s%s"),
-				lore_slug,
-				lore_vis,
-				lore_actions.is_empty() ? TTR("none") : lore_actions,
-				can_create_repo ? TTR(" (can create repos)") : String()));
+		const String wide_bullet = String(U"   \u2022   ");
+		lore_summary_label->set_text(
+				vformat(TTR("Lore Namespace: %s/*"), lore_slug) + wide_bullet +
+				vformat(TTR("Visibility: %s"), lore_vis) + wide_bullet +
+				vformat(TTR("Granted Actions: %s%s"),
+						lore_actions.is_empty() ? TTR("none") : lore_actions,
+						can_create_repo ? TTR(" (can create repos)") : String()));
 		lore_summary_label->set_visible(true);
 	} else {
 		lore_summary_label->set_visible(false);
@@ -1923,7 +1925,7 @@ void StudioProjectsPanel::_update_detail_pane() {
 		int lock_count = int(r.get("lockCount", 0));
 		String ws_locks = r_ws;
 		if (lock_count > 0) {
-			ws_locks += vformat(TTR(" • %d lock(s)"), lock_count);
+			ws_locks += String(U" \u2022 ") + vformat(TTR("%d lock(s)"), lock_count);
 		}
 		String remote_uri = String(r.get("remoteUri", String()));
 

@@ -501,7 +501,7 @@ void AuthentikAccountDialog::_refresh_ui() {
 
 			String secondary = session->get_email();
 			if (!session->get_username().is_empty() && session->get_username() != primary) {
-				secondary = secondary.is_empty() ? ("@" + session->get_username()) : ("@" + session->get_username() + "  •  " + secondary);
+				secondary = secondary.is_empty() ? ("@" + session->get_username()) : ("@" + session->get_username() + String(U"  \u2022  ") + secondary);
 			}
 			account_email_label->set_text(secondary);
 			account_email_label->set_visible(!secondary.is_empty());
