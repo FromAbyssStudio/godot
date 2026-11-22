@@ -221,6 +221,9 @@
 #endif // ANDROID_ENABLED
 
 #include "modules/modules_enabled.gen.h" // For gdscript, mono.
+#ifdef MODULE_GOETHE_ENABLED
+#include "modules/goethe/editor/goethe_editor_plugin.h"
+#endif
 
 #include <cstdlib>
 
@@ -1772,6 +1775,11 @@ Error EditorNode::load_resource(const String &p_resource, bool p_ignore_broken_d
 	} else if (ResourceLoader::exists(p_resource, "")) {
 		res = ResourceLoader::load(p_resource, "", ResourceFormatLoader::CACHE_MODE_REUSE, &err);
 	} else if (textfile_extensions.has(p_resource.get_extension())) {
+#ifdef MODULE_GOETHE_ENABLED
+		if (GoetheEditorPlugin::get_singleton() && GoetheEditorPlugin::get_singleton()->try_open_goethe_file(p_resource)) {
+			return OK;
+		}
+#endif
 		res = ScriptEditor::get_singleton()->open_file(p_resource);
 	} else if (other_file_extensions.has(p_resource.get_extension())) {
 		OS::get_singleton()->shell_open(ProjectSettings::get_singleton()->globalize_path(p_resource));
